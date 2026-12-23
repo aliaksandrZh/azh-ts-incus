@@ -3,7 +3,9 @@ import type { Readable } from "node:stream";
 
 export type IIncusMode = "http" | "cli";
 export type IIncusInstanceType = "container" | "virtual-machine";
-export type IIncusInstanceStatus = string;
+import type { IncusInstanceStatus } from "./incus.constant.ts";
+
+export type IIncusInstanceStatus = typeof IncusInstanceStatus[keyof typeof IncusInstanceStatus];
 
 export interface IInstanceSource {
   type: "image";

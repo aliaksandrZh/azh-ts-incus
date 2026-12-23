@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { access, stat } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
 import { Readable } from "node:stream";
-import { INCUS_ACTIVE_STATES, INCUS_DEFAULTS, INCUS_IMAGES_SERVER } from "../core/incus.constant.ts";
+import { INCUS_ACTIVE_STATES, INCUS_DEFAULTS, INCUS_IMAGES_SERVER, IncusInstanceStatus } from "../core/incus.constant.ts";
 import type {
   IBuildImageOptions,
   IDeleteImageOptions,
@@ -15,6 +15,7 @@ import type {
   IInstanceOptions,
   IInstanceStateOptions,
   IInstanceSummary,
+  IIncusInstanceStatus,
   IPublishImageOptions,
   IUpdateInstanceOptions,
   IncusApiEnvelope,
@@ -661,11 +662,15 @@ function jsonMessage(body: Buffer): string {
   return text;
 }
 
+function isInstanceStatus(value: string | undefined): value is IIncusInstanceStatus {
+  return value !== undefined && Object.values(IncusInstanceStatus).includes(value as IIncusInstanceStatus);
+}
+
 function normalizeInstance(entry: IncusInstanceApiEntry): IInstanceSummary {
   return {
     name: entry.name ?? "",
     type: entry.type === "container" ? "container" : "virtual-machine",
-    status: entry.status ?? "Unknown",
+    status: isInstanceStatus(entry.status) ? entry.status : IncusInstanceStatus.UNKNOWN,
     statusCode: typeof entry.status_code === "number" ? entry.status_code : null,
     architecture: entry.architecture ?? null,
     createdAt: parseDate(entry.created_at),

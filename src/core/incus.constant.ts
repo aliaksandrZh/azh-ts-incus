@@ -1,11 +1,15 @@
-import type { IIncusInstanceStatus } from "./incus.types.ts";
-
-export const IncusInstanceStatus: Record<string, IIncusInstanceStatus> = {
+export const IncusInstanceStatus = {
   RUNNING: "Running",
   STARTING: "Starting",
   STOPPED: "Stopped",
   STOPPING: "Stopping",
   FROZEN: "Frozen",
+  FREEZING: "Freezing",
+  THAWED: "Thawed",
+  ABORTING: "Aborting",
+  RESTORING: "Restoring",
+  MIGRATING: "Migrating",
+  RESTARTING: "Restarting",
   ERROR: "Error",
   UNKNOWN: "Unknown",
 } as const;
@@ -20,13 +24,14 @@ export const INCUS_DEFAULTS = {
 } as const;
 
 export const INCUS_ACTIVE_STATES = new Set([
-  "Running",
+  IncusInstanceStatus.RUNNING,
   "Started",
-  "Starting",
-  "Stopping",
-  "Frozen",
-  "Restoring",
-  "Migrating",
+  IncusInstanceStatus.STARTING,
+  IncusInstanceStatus.STOPPING,
+  IncusInstanceStatus.FROZEN,
+  IncusInstanceStatus.RESTORING,
+  IncusInstanceStatus.MIGRATING,
+  IncusInstanceStatus.RESTARTING,
 ]);
 
 export const INCUS_IMAGES_SERVER = "https://images.linuxcontainers.org";

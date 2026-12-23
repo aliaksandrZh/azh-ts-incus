@@ -1,5 +1,5 @@
 import { INCUS_ACTIVE_STATES } from "../core/incus.constant.ts";
-import type { IIncusInstanceStatus, IInstanceSummary, IListInstancesOptions } from "../core/incus.types.ts";
+import type { IInstanceSummary, IListInstancesOptions } from "../core/incus.types.ts";
 
 export function filterInstances(
   instances: readonly IInstanceSummary[],
@@ -13,7 +13,7 @@ export function filterInstances(
 
   return instances.filter((instance) => {
     if (options.type !== undefined && instance.type !== options.type) return false;
-    if (statuses !== null && !statuses.includes(instance.status as IIncusInstanceStatus)) return false;
+    if (statuses !== null && !statuses.includes(instance.status)) return false;
     if (options.name !== undefined) {
       options.name.lastIndex = 0;
       if (!options.name.test(instance.name)) return false;
