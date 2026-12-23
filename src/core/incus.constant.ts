@@ -1,0 +1,32 @@
+import type { IIncusInstanceStatus } from "./incus.types.ts";
+
+export const IncusInstanceStatus: Record<string, IIncusInstanceStatus> = {
+  RUNNING: "Running",
+  STARTING: "Starting",
+  STOPPED: "Stopped",
+  STOPPING: "Stopping",
+  FROZEN: "Frozen",
+  ERROR: "Error",
+  UNKNOWN: "Unknown",
+} as const;
+
+export const INCUS_DEFAULTS = {
+  project: "default",
+  connectTimeoutMs: 2_000,
+  readTimeoutMs: 930_000,
+  cliTimeoutMs: 930_000,
+  operationWaitSeconds: 900,
+  statePollIntervalMs: 500,
+} as const;
+
+export const INCUS_ACTIVE_STATES = new Set([
+  "Running",
+  "Started",
+  "Starting",
+  "Stopping",
+  "Frozen",
+  "Restoring",
+  "Migrating",
+]);
+
+export const INCUS_IMAGES_SERVER = "https://images.linuxcontainers.org";
