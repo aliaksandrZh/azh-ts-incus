@@ -21,6 +21,7 @@ import type {
   IncusOperationOutcome,
   IncusTransport,
 } from "../core/incus.types.ts";
+import { validate } from "@aliaksandrzh/azh-ts-toolkit/validation";
 import { IncusError, IncusInstanceRunningError } from "../errors/incus.error.ts";
 import type { IncusDriver } from "./incus-driver.ts";
 
@@ -409,7 +410,8 @@ export class IncusApiDriver implements IncusDriver {
     timeoutSeconds: number,
     force = false,
   ): Promise<void> {
-    if (!Number.isInteger(timeoutSeconds) || timeoutSeconds <= 0) {
+    const validatedTimeout = validate(timeoutSeconds, `Incus ${action} timeout`).asNumber().positive();
+    if (!Number.isInteger(validatedTimeout)) {
       throw new RangeError(`Incus ${action} timeout must be a positive integer number of seconds`);
     }
 
