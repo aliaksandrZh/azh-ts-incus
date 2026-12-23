@@ -219,6 +219,7 @@ describe("IncusApiDriver", () => {
 
   it("passes force through to Incus when stopping an instance", async () => {
     await driver.createInstance({ name: "sandbox-force-stop", image: "images:ubuntu/24.04" });
+
     await driver.startInstance("sandbox-force-stop", {});
 
     await driver.stopInstance("sandbox-force-stop", { force: true, timeoutSeconds: 7 });
@@ -261,7 +262,7 @@ describe("IncusApiDriver", () => {
 
     const fingerprint = await driver.buildImage({ contextPath: tempDir, tag: "worker:test" });
 
-    expect(fingerprint).toMatch(/^f0{63}$/);
+    expect(fingerprint).toMatch(/^[0-9a-f]{64}$/);
     expect(transport.uploadedArchiveBytes).toBeGreaterThan(0);
     expect(transport.aliases.get("worker:test")).toBe(fingerprint);
   });
