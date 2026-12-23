@@ -24,7 +24,7 @@ export const INCUS_DEFAULTS = {
   statePollIntervalMs: 500,
 } as const;
 
-export const INCUS_ACTIVE_STATES = new Set([
+export const INCUS_ACTIVE_STATES = new Set<string>([
   IncusInstanceStatus.RUNNING,
   IncusInstanceStatus.STARTED,
   IncusInstanceStatus.STARTING,
