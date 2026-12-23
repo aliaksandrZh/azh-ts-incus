@@ -233,7 +233,10 @@ describe("IncusApiDriver", () => {
     const before = transport.requests.length;
 
     await expect(driver.startInstance("sandbox-invalid-timeout", { timeoutSeconds: 0 })).rejects.toThrowError(
-      /timeout must be a positive integer/,
+      /must be a positive number/,
+    );
+    await expect(driver.startInstance("sandbox-invalid-timeout", { timeoutSeconds: 0.5 })).rejects.toThrowError(
+      /must be a positive integer/,
     );
     expect(transport.requests).toHaveLength(before);
   });
