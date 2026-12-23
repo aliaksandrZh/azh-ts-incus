@@ -1,3 +1,4 @@
+import { read } from "@aliaksandrzh/azh-ts-toolkit/validation";
 import { INCUS_DEFAULTS } from "../core/incus.constant.ts";
 import type { IIncusClientOptions } from "../core/incus.types.ts";
 import { IncusConfigError } from "../errors/incus.error.ts";
@@ -7,10 +8,30 @@ import { IncusApiDriver } from "../transport/incus-api.driver.ts";
 import { IncusHttpTransport, loadClientCertificate } from "../transport/http/incus-http.transport.ts";
 
 export function createIncusClient(options: IIncusClientOptions): IncusClient {
-  const project = options.project ?? INCUS_DEFAULTS.project;
-  if (!project.trim()) throw new IncusConfigError("Incus project cannot be empty");
+  const config = { ...options, project: options.project?.trim() };
+  const project = read(config, "project").default(INCUS_DEFAULTS.project).nonEmpty().asString();
+  const operationWaitSeconds = read(config, "operationWaitSeconds")
+    .default(INCUS_DEFAULTS.operationWaitSeconds)
+    .asNumber()
+    .positive();
+  const statePollIntervalMs = read(config, "statePollIntervalMs")
+    .default(INCUS_DEFAULTS.statePollIntervalMs)
+    .asNumber()
+    .positive();
+
+  if (!Number.isFinite(operationWaitSeconds) || !Number.isFinite(statePollIntervalMs)) {
+    throw new IncusConfigError("Incus timeout values must be finite numbers");
+  }
 
   if (options.mode === "cli") {
+    const timeoutMs = read(config, "timeoutMs")
+      .default(INCUS_DEFAULTS.cliTimeoutMs)
+      .asNumber()
+      .positive();
+    if (!Number.isFinite(timeoutMs)) {
+      throw new IncusConfigError("Incus timeoutMs must be a finite number");
+    }
+
     const driver = new IncusApiDriver(
       new IncusCliTransport({
         executable: options.executable ?? "incus",
@@ -18,40 +39,38 @@ export function createIncusClient(options: IIncusClientOptions): IncusClient {
         project,
         cwd: options.cwd,
         env: { ...process.env, ...options.env },
-        timeoutMs: positive(options.timeoutMs, INCUS_DEFAULTS.cliTimeoutMs, "timeoutMs"),
+        timeoutMs,
       }),
-      {
-        operationWaitSeconds: positive(options.operationWaitSeconds, INCUS_DEFAULTS.operationWaitSeconds, "operationWaitSeconds"),
-        statePollIntervalMs: positive(options.statePollIntervalMs, INCUS_DEFAULTS.statePollIntervalMs, "statePollIntervalMs"),
-      },
+      { operationWaitSeconds, statePollIntervalMs },
     );
     return new IncusClient(driver);
   }
 
-  const certificateFile = options.certificateFile.trim();
-  if (!certificateFile) throw new IncusConfigError("Incus client certificate file is required");
+  const certificateFile = read(
+    { certificateFile: options.certificateFile.trim() },
+    "certificateFile",
+  ).required().nonEmpty().asString();
+  const connectTimeoutMs = read(config, "connectTimeoutMs")
+    .default(INCUS_DEFAULTS.connectTimeoutMs)
+    .asNumber()
+    .positive();
+  const readTimeoutMs = read(config, "readTimeoutMs")
+    .default(INCUS_DEFAULTS.readTimeoutMs)
+    .asNumber()
+    .positive();
+
+  if (!Number.isFinite(connectTimeoutMs) || !Number.isFinite(readTimeoutMs)) {
+    throw new IncusConfigError("Incus timeout values must be finite numbers");
+  }
+
   const transport = new IncusHttpTransport({
     endpoint: options.endpoint,
     project,
     certificate: loadClientCertificate(certificateFile),
     fingerprint: options.fingerprint,
     allowUnpinnedLoopback: options.allowUnpinnedLoopback ?? false,
-    timeouts: {
-      connectTimeoutMs: positive(options.connectTimeoutMs, INCUS_DEFAULTS.connectTimeoutMs, "connectTimeoutMs"),
-      readTimeoutMs: positive(options.readTimeoutMs, INCUS_DEFAULTS.readTimeoutMs, "readTimeoutMs"),
-    },
+    timeouts: { connectTimeoutMs, readTimeoutMs },
   });
-  const driver = new IncusApiDriver(transport, {
-    operationWaitSeconds: positive(options.operationWaitSeconds, INCUS_DEFAULTS.operationWaitSeconds, "operationWaitSeconds"),
-    statePollIntervalMs: positive(options.statePollIntervalMs, INCUS_DEFAULTS.statePollIntervalMs, "statePollIntervalMs"),
-  });
+  const driver = new IncusApiDriver(transport, { operationWaitSeconds, statePollIntervalMs });
   return new IncusClient(driver);
-}
-
-function positive(value: number | undefined, fallback: number, name: string): number {
-  const result = value ?? fallback;
-  if (!Number.isFinite(result) || result <= 0) {
-    throw new IncusConfigError(`Incus ${name} must be a positive number`);
-  }
-  return result;
 }
