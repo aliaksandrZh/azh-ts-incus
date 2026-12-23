@@ -1,5 +1,6 @@
 export const IncusInstanceStatus = {
   RUNNING: "Running",
+  STARTED: "Started",
   STARTING: "Starting",
   STOPPED: "Stopped",
   STOPPING: "Stopping",
@@ -25,7 +26,7 @@ export const INCUS_DEFAULTS = {
 
 export const INCUS_ACTIVE_STATES = new Set([
   IncusInstanceStatus.RUNNING,
-  "Started",
+  IncusInstanceStatus.STARTED,
   IncusInstanceStatus.STARTING,
   IncusInstanceStatus.STOPPING,
   IncusInstanceStatus.FROZEN,
