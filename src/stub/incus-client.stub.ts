@@ -9,6 +9,7 @@ import type {
   IImageInspect,
   IImageSummary,
   IIncusClient,
+  IIncusInstanceStatus,
   IInstanceInspect,
   IInstanceOptions,
   IInstanceStateOptions,
@@ -32,7 +33,7 @@ export class IncusClientStub implements IIncusClient {
   private readonly aliases = new Map<string, string>();
   private nextExecExitCode = 0;
 
-  seedInstance(name: string, status = "Stopped", type: "container" | "virtual-machine" = "virtual-machine"): void {
+  seedInstance(name: string, status: IIncusInstanceStatus = "Stopped", type: "container" | "virtual-machine" = "virtual-machine"): void {
     this.instances.set(name, makeInstance(name, status, type));
   }
 
@@ -191,7 +192,7 @@ export class IncusClientStub implements IIncusClient {
   }
 }
 
-function makeInstance(name: string, status: string, type: "container" | "virtual-machine"): InstanceRecord {
+function makeInstance(name: string, status: IIncusInstanceStatus, type: "container" | "virtual-machine"): InstanceRecord {
   return {
     name,
     type,
