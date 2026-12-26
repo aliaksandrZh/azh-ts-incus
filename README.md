@@ -66,7 +66,7 @@ const name = await incus.createInstance({
   name: "worker-1",
   type: "virtual-machine",
   image: "images:ubuntu/24.04",
-  env: ["NODE_ENV=production"],
+  env: { NODE_ENV: "production" },
   config: {
     "limits.cpu": "2",
     "limits.memory": "4GiB",

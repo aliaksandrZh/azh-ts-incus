@@ -8,7 +8,7 @@ describe("IncusClientStub", () => {
     const name = await client.createInstance({
       name: "sandbox-a",
       image: "images:ubuntu/24.04",
-      env: ["FOO=bar"],
+      env: { FOO: "bar" },
     });
 
     expect((await client.inspectInstance(name))?.config["environment.FOO"]).toBe("bar");
