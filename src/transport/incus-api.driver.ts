@@ -101,7 +101,7 @@ export class IncusApiDriver implements IncusDriver {
       name: options.name,
       type: options.type ?? "virtual-machine",
       source: normalizeImageSource(options.image),
-      config: { ...environmentConfig(options.env ?? []), ...(options.config ?? {}) },
+      config: { ...environmentConfig(options.env ?? {}), ...(options.config ?? {}) },
       devices: options.devices ?? {},
       profiles: options.profiles,
       description: options.description,
@@ -510,12 +510,10 @@ export class IncusApiDriver implements IncusDriver {
 }
 
 
-function environmentConfig(entries: readonly string[]): Record<string, string> {
+function environmentConfig(env: Readonly<Record<string, string>>): Record<string, string> {
   const config: Record<string, string> = {};
-  for (const entry of entries) {
-    const separator = entry.indexOf("=");
-    if (separator <= 0) continue;
-    config[`environment.${entry.slice(0, separator)}`] = entry.slice(separator + 1);
+  for (const [name, value] of Object.entries(env)) {
+    config[`environment.${name}`] = value;
   }
   return config;
 }

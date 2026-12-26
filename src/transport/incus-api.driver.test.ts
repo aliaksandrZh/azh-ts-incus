@@ -186,7 +186,7 @@ describe("IncusApiDriver", () => {
     const name = await driver.createInstance({
       name: "sandbox-a",
       image: "images:ubuntu/24.04",
-      env: ["FOO=bar", "INVALID", "=ignored"],
+      env: { FOO: "bar" },
       config: { "environment.FOO": "override", "limits.cpu": "2" },
     });
 

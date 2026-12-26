@@ -20,7 +20,7 @@ export interface IInstanceOptions {
   name: string;
   image: string | IInstanceSource;
   type?: IIncusInstanceType;
-  env?: readonly string[];
+  env?: Readonly<Record<string, string>>;
   config?: Record<string, string>;
   devices?: Record<string, Record<string, string>>;
   profiles?: string[];

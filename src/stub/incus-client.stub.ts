@@ -60,10 +60,7 @@ export class IncusClientStub implements IIncusClient {
     const instance = makeInstance(options.name, "Stopped", options.type ?? "virtual-machine");
     instance.description = options.description ?? "";
     instance.config = {
-      ...Object.fromEntries((options.env ?? []).flatMap((entry) => {
-        const separator = entry.indexOf("=");
-        return separator > 0 ? [[`environment.${entry.slice(0, separator)}`, entry.slice(separator + 1)]] : [];
-      })),
+      ...Object.fromEntries(Object.entries(options.env ?? {}).map(([name, value]) => [`environment.${name}`, value])),
       ...(options.config ?? {}),
     };
     instance.devices = cloneDevices(options.devices ?? {});
