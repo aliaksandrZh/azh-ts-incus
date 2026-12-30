@@ -1,6 +1,6 @@
 {
   "name": "@aliaksandrzh/azh-ts-incus",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "type": "module",
   "files": ["dist", "README.md"],
   "repository": {
@@ -36,6 +36,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@aliaksandrzh/azh-ts-toolkit": "0.0.2"
+    "@aliaksandrzh/azh-ts-toolkit": "0.0.3"
   }
 }
